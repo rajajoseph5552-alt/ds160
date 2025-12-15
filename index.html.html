@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DS-160 Online Nonimmigrant Visa Application</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #003A70;
+            --secondary-blue: #0066cc;
+            --accent-red: #c41e3a;
+            --light-gray: #f5f5f5;
+            --border-gray: #d0d0d0;
+            --text-dark: #1a1a1a;
+            --text-gray: #666;
+            --success-green: #2e7d32;
+        }
+
+        body {
+            font-family: 'IBM Plex Sans', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(180deg, var(--primary-blue) 0%, #004a8f 100%);
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 58, 112, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .us-seal {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--primary-blue);
+            font-size: 0.75rem;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .header-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        .application-id {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .progress-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .progress-line {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--border-gray);
+            z-index: 1;
+        }
+
+        .progress-line-fill {
+            height: 100%;
+            background: var(--secondary-blue);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .progress-step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-circle {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid var(--border-gray);
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--text-gray);
+            transition: all 0.3s ease;
+        }
+
+        .progress-step.active .step-circle {
+            background: var(--secondary-blue);
+            border-color: var(--secondary-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .progress-step.completed .step-circle {
+            background: var(--success-green);
+            border-color: var(--success-green);
+            color: white;
+        }
+
+        .step-label {
+            font-size: 0.75rem;
+            color: var(--text-gray);
+            font-weight: 500;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 58, 112, 0.1);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 3px solid var(--primary-blue);
+            margin-bottom: 2rem;
+        }
+
+        .section-number {
+            background: var(--primary-blue);
+            color: white;
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .section-title {
+            flex: 1;
+        }
+
+        .section-title h2 {
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .section-subtitle {
+            font-size: 0.9rem;
+            color: var(--text-gray);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-row.single {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+            font-size: 0.9rem;
+        }
+
+        .required {
+            color: var(--accent-red);
+            margin-left: 0.25rem;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="tel"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--secondary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            gap: 2rem;
+            margin-top: 0.5rem;
+        }
+
+        .radio-option,
+        .checkbox-option {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        input[type="radio"],
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--secondary-blue);
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            border-left: 4px solid var(--secondary-blue);
+            padding: 1rem 1.25rem;
+            margin: 1.5rem 0;
+            border-radius: 6px;
+        }
+
+        .info-box strong {
+            color: var(--secondary-blue);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .warning-box {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem 1.25rem;
+            margin: 1.5rem 0;
+            border-radius: 6px;
+        }
+
+        .warning-box strong {
+            color: #f57c00;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            justify-content: space-between;
+        }
+
+        button {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--secondary-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 102, 204, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #0052a3;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 102, 204, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-success {
+            background: var(--success-green);
+            color: white;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #1b5e20;
+            transform: translateY(-2px);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .photo-upload {
+            border: 2px dashed var(--border-gray);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            background: var(--light-gray);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .photo-upload:hover {
+            border-color: var(--secondary-blue);
+            background: #e3f2fd;
+        }
+
+        .photo-preview {
+            max-width: 200px;
+            margin: 1rem auto;
+            border: 3px solid var(--border-gray);
+            border-radius: 8px;
+        }
+
+        .footer {
+            background: var(--primary-blue);
+            color: white;
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+        }
+
+        .footer p {
+            margin: 0.5rem 0;
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .form-card {
+                padding: 1.5rem;
+            }
+
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .progress-steps {
+                flex-wrap: wrap;
+            }
+
+            .progress-step {
+                flex: 0 0 50%;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .confirmation-page {
+            text-align: center;
+            padding: 3rem 2rem;
+        }
+
+        .success-icon {
+            width: 100px;
+            height: 100px;
+            background: var(--success-green);
+            border-radius: 50%;
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+            animation: scaleIn 0.5s ease;
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0);
+            }
+            to {
+                transform: scale(1);
+            }
+        }
+
+        .application-number {
+            font-size: 2rem;
+            color: var(--primary-blue);
+            font-weight: 700;
+            margin: 1rem 0;
+            letter-spacing: 0.1em;
+        }
+
+        .barcode {
+            width: 300px;
+            height: 80px;
+            background: repeating-linear-gradient(
+                90deg,
+                #000 0px,
+                #000 3px,
+                #fff 3px,
+                #fff 6px
+            );
+            margin: 2rem auto;
+            border: 2px solid var(--border-gray);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="us-seal">U.S.<br>DEPT<br>STATE</div>
+                <div>
+                    <h1>DS-160 Online Nonimmigrant Visa Application</h1>
+                    <div class="header-subtitle">U.S. Department of State - Consular Electronic Application Center</div>
+                </div>
+            </div>
+            <div class="application-id">
+                Application ID: <strong id="appId">AA-NEW-2024</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="progress-bar">
+            <div class="progress-steps">
+                <div class="progress-line">
+                    <div class="progress-line-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-step active" data-step="1">
+                    <div class="step-circle">1</div>
+                    <div class="step-label">Personal</div>
+                </div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-circle">2</div>
+                    <div class="step-label">Travel</div>
+                </div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-circle">3</div>
+                    <div class="step-label">Contact</div>
+                </div>
+                <div class="progress-step" data-step="4">
+                    <div class="step-circle">4</div>
+                    <div class="step-label">Family</div>
+                </div>
+                <div class="progress-step" data-step="5">
+                    <div class="step-circle">5</div>
+                    <div class="step-label">Work/Education</div>
+                </div>
+                <div class="progress-step" data-step="6">
+                    <div class="step-circle">6</div>
+                    <div class="step-label">Security</div>
+                </div>
+                <div class="progress-step" data-step="7">
+                    <div class="step-circle">7</div>
+                    <div class="step-label">Photo</div>
+                </div>
+                <div class="progress-step" data-step="8">
+                    <div class="step-circle">8</div>
+                    <div class="step-label">Review</div>
+                </div>
+            </div>
+        </div>
+
+        <form id="ds160Form">
+            <!-- Section 1: Personal Information -->
+            <div class="form-section" id="section1">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">1</div>
+                        <div class="section-title">
+                            <h2>Personal Information</h2>
+                            <div class="section-subtitle">Enter your personal details exactly as shown in your passport</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>Important:</strong>
+                        All information must match your passport exactly. Any discrepancies may result in visa denial.
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Surname(s) / Last Name(s)<span class="required">*</span></label>
+                            <input type="text" name="surname" required placeholder="As shown in passport">
+                        </div>
+                        <div class="form-group">
+                            <label>Given Name(s) / First & Middle Name(s)<span class="required">*</span></label>
+                            <input type="text" name="givenNames" required placeholder="As shown in passport">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full Name in Native Alphabet</label>
+                            <input type="text" name="nativeName" placeholder="If applicable">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Have you ever used other names?<span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="otherNames" value="yes" onchange="toggleOtherNames()"> Yes
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="otherNames" value="no" checked onchange="toggleOtherNames()"> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="otherNamesSection" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Other Surname</label>
+                                <input type="text" name="otherSurname">
+                            </div>
+                            <div class="form-group">
+                                <label>Other Given Names</label>
+                                <input type="text" name="otherGivenNames">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sex<span class="required">*</span></label>
+                            <select name="sex" required>
+                                <option value="">Select</option>
+                                <option value="male">Male</option>
+                                <option value="female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Marital Status<span class="required">*</span></label>
+                            <select name="maritalStatus" required>
+                                <option value="">Select</option>
+                                <option value="single">Single</option>
+                                <option value="married">Married</option>
+                                <option value="divorced">Divorced</option>
+                                <option value="widowed">Widowed</option>
+                                <option value="separated">Separated</option>
+                                <option value="commonLaw">Common Law Marriage</option>
+                                <option value="civilUnion">Civil Union/Domestic Partnership</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Date of Birth<span class="required">*</span></label>
+                            <input type="date" name="dateOfBirth" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Place of Birth - City<span class="required">*</span></label>
+                            <input type="text" name="birthCity" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Place of Birth - State/Province</label>
+                            <input type="text" name="birthState">
+                        </div>
+                        <div class="form-group">
+                            <label>Place of Birth - Country<span class="required">*</span></label>
+                            <input type="text" name="birthCountry" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Country/Region of Origin (Nationality)<span class="required">*</span></label>
+                            <input type="text" name="nationality" required>
+                        </div>
+                        <div class="form-group">
+                            <label>National Identification Number</label>
+                            <input type="text" name="nationalId">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>U.S. Social Security Number</label>
+                            <input type="text" name="ssn" placeholder="If applicable">
+                        </div>
+                        <div class="form-group">
+                            <label>U.S. Taxpayer ID Number</label>
+                            <input type="text" name="taxpayerId" placeholder="If applicable">
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" disabled>Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(2)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 2: Travel Information -->
+            <div class="form-section hidden" id="section2">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">2</div>
+                        <div class="section-title">
+                            <h2>Travel Information</h2>
+                            <div class="section-subtitle">Passport details and travel plans</div>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <strong>Passport Requirement:</strong>
+                        Your passport must be valid for at least 6 months beyond your intended stay in the United States.
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Passport Type<span class="required">*</span></label>
+                            <select name="passportType" required>
+                                <option value="">Select</option>
+                                <option value="regular">Regular</option>
+                                <option value="official">Official</option>
+                                <option value="diplomatic">Diplomatic</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Passport Number<span class="required">*</span></label>
+                            <input type="text" name="passportNumber" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Passport Book Number</label>
+                            <input type="text" name="passportBookNumber">
+                        </div>
+                        <div class="form-group">
+                            <label>Country That Issued Passport<span class="required">*</span></label>
+                            <input type="text" name="passportCountry" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Passport Issuance City<span class="required">*</span></label>
+                            <input type="text" name="passportIssueCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Passport Issuance State/Province</label>
+                            <input type="text" name="passportIssueState">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Passport Issue Date<span class="required">*</span></label>
+                            <input type="date" name="passportIssueDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Passport Expiration Date<span class="required">*</span></label>
+                            <input type="date" name="passportExpiryDate" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Purpose of Trip to U.S.<span class="required">*</span></label>
+                            <select name="purposeOfTrip" required>
+                                <option value="">Select</option>
+                                <option value="b1">Business (B1)</option>
+                                <option value="b2">Tourism/Medical Treatment (B2)</option>
+                                <option value="f1">Student - Academic (F1)</option>
+                                <option value="m1">Student - Vocational (M1)</option>
+                                <option value="h1b">Temporary Worker (H1B)</option>
+                                <option value="l1">Intra-company Transferee (L1)</option>
+                                <option value="j1">Exchange Visitor (J1)</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Intended Date of Arrival<span class="required">*</span></label>
+                            <input type="date" name="arrivalDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Intended Length of Stay<span class="required">*</span></label>
+                            <input type="text" name="lengthOfStay" required placeholder="e.g., 15 days, 2 months">
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Address Where You Will Stay in U.S.<span class="required">*</span></label>
+                            <input type="text" name="usAddress" required placeholder="Complete address">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City<span class="required">*</span></label>
+                            <input type="text" name="usCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label>State<span class="required">*</span></label>
+                            <input type="text" name="usState" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>ZIP Code<span class="required">*</span></label>
+                            <input type="text" name="usZip" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Have you ever been to the U.S.?<span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="previousUSVisit" value="yes" onchange="togglePreviousVisit()"> Yes
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="previousUSVisit" value="no" checked onchange="togglePreviousVisit()"> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="previousVisitSection" class="hidden">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Date of Last Arrival</label>
+                                <input type="date" name="lastArrivalDate">
+                            </div>
+                            <div class="form-group">
+                                <label>Length of Previous Stay</label>
+                                <input type="text" name="previousStayLength">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(1)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(3)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Contact Information -->
+            <div class="form-section hidden" id="section3">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">3</div>
+                        <div class="section-title">
+                            <h2>Contact Information</h2>
+                            <div class="section-subtitle">Home address, phone numbers, and email</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Home Address - Street<span class="required">*</span></label>
+                            <input type="text" name="homeAddress" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Apartment/Suite/Floor</label>
+                            <input type="text" name="homeAddress2">
+                        </div>
+                        <div class="form-group">
+                            <label>City<span class="required">*</span></label>
+                            <input type="text" name="homeCity" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>State/Province<span class="required">*</span></label>
+                            <input type="text" name="homeState" required>
+                        </div>
+                        <div class="form-group">
+                            <label>ZIP/Postal Code<span class="required">*</span></label>
+                            <input type="text" name="homeZip" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Country<span class="required">*</span></label>
+                            <input type="text" name="homeCountry" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Primary Phone Number<span class="required">*</span></label>
+                            <input type="tel" name="primaryPhone" required placeholder="+1 (555) 123-4567">
+                        </div>
+                        <div class="form-group">
+                            <label>Secondary Phone Number</label>
+                            <input type="tel" name="secondaryPhone">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Work Phone Number</label>
+                            <input type="tel" name="workPhone">
+                        </div>
+                        <div class="form-group">
+                            <label>Email Address<span class="required">*</span></label>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>Social Media Information:</strong>
+                        Please provide social media accounts you have used in the last 5 years.
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Facebook Username</label>
+                            <input type="text" name="facebookUsername">
+                        </div>
+                        <div class="form-group">
+                            <label>Instagram Username</label>
+                            <input type="text" name="instagramUsername">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Twitter/X Username</label>
+                            <input type="text" name="twitterUsername">
+                        </div>
+                        <div class="form-group">
+                            <label>LinkedIn Username</label>
+                            <input type="text" name="linkedinUsername">
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(2)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(4)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 4: Family Information -->
+            <div class="form-section hidden" id="section4">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">4</div>
+                        <div class="section-title">
+                            <h2>Family Information</h2>
+                            <div class="section-subtitle">Parents, spouse, and relatives information</div>
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin-bottom: 1rem;">Father's Information</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Father's Surname<span class="required">*</span></label>
+                            <input type="text" name="fatherSurname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Father's Given Names<span class="required">*</span></label>
+                            <input type="text" name="fatherGivenNames" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Father's Date of Birth<span class="required">*</span></label>
+                            <input type="date" name="fatherDOB" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Is your father in the U.S.?</label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="fatherInUS" value="yes"> Yes
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="fatherInUS" value="no" checked> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin: 2rem 0 1rem;">Mother's Information</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mother's Surname<span class="required">*</span></label>
+                            <input type="text" name="motherSurname" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Mother's Given Names<span class="required">*</span></label>
+                            <input type="text" name="motherGivenNames" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Mother's Date of Birth<span class="required">*</span></label>
+                            <input type="date" name="motherDOB" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Is your mother in the U.S.?</label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="motherInUS" value="yes"> Yes
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="motherInUS" value="no" checked> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Do you have immediate relatives in the United States?</label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="relativesInUS" value="yes" onchange="toggleRelativesSection()"> Yes
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="relativesInUS" value="no" checked onchange="toggleRelativesSection()"> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="relativesSection" class="hidden">
+                        <h3 style="color: var(--primary-blue); margin: 2rem 0 1rem;">U.S. Relative Information</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Relative's Name</label>
+                                <input type="text" name="relativeName">
+                            </div>
+                            <div class="form-group">
+                                <label>Relationship</label>
+                                <select name="relativeRelationship">
+                                    <option value="">Select</option>
+                                    <option value="parent">Parent</option>
+                                    <option value="sibling">Sibling</option>
+                                    <option value="spouse">Spouse</option>
+                                    <option value="child">Child</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Relative's Immigration Status</label>
+                                <select name="relativeStatus">
+                                    <option value="">Select</option>
+                                    <option value="citizen">U.S. Citizen</option>
+                                    <option value="lpr">Legal Permanent Resident</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(3)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(5)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 5: Work/Education Information -->
+            <div class="form-section hidden" id="section5">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">5</div>
+                        <div class="section-title">
+                            <h2>Work/Education/Training</h2>
+                            <div class="section-subtitle">Current and previous employment or education</div>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Primary Occupation<span class="required">*</span></label>
+                            <input type="text" name="occupation" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Employer/School Name<span class="required">*</span></label>
+                            <input type="text" name="employerName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Job Title/Position<span class="required">*</span></label>
+                            <input type="text" name="jobTitle" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Employer Address<span class="required">*</span></label>
+                            <input type="text" name="employerAddress" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>City<span class="required">*</span></label>
+                            <input type="text" name="employerCity" required>
+                        </div>
+                        <div class="form-group">
+                            <label>State/Province</label>
+                            <input type="text" name="employerState">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Country<span class="required">*</span></label>
+                            <input type="text" name="employerCountry" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Employer Phone<span class="required">*</span></label>
+                            <input type="tel" name="employerPhone" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Start Date<span class="required">*</span></label>
+                            <input type="date" name="employmentStartDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Monthly Income (in local currency)<span class="required">*</span></label>
+                            <input type="number" name="monthlyIncome" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Briefly Describe Your Duties<span class="required">*</span></label>
+                            <textarea name="jobDuties" required rows="4"></textarea>
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin: 2rem 0 1rem;">Education</h3>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Highest Level of Education<span class="required">*</span></label>
+                            <select name="educationLevel" required>
+                                <option value="">Select</option>
+                                <option value="highschool">High School</option>
+                                <option value="diploma">Diploma</option>
+                                <option value="bachelors">Bachelor's Degree</option>
+                                <option value="masters">Master's Degree</option>
+                                <option value="doctorate">Doctorate</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Field of Study</label>
+                            <input type="text" name="fieldOfStudy">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Institution Name</label>
+                            <input type="text" name="institutionName">
+                        </div>
+                        <div class="form-group">
+                            <label>Year of Graduation</label>
+                            <input type="text" name="graduationYear">
+                        </div>
+                    </div>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Languages Spoken</label>
+                            <input type="text" name="languages" placeholder="e.g., English, Spanish, French">
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(4)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(6)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 6: Security and Background -->
+            <div class="form-section hidden" id="section6">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">6</div>
+                        <div class="section-title">
+                            <h2>Security and Background Information</h2>
+                            <div class="section-subtitle">Answer all questions truthfully</div>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <strong>Important:</strong>
+                        You must answer all questions in this section truthfully. False statements may result in permanent visa ineligibility.
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin-bottom: 1rem;">Health and Medical</h3>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Do you have a communicable disease of public health significance?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="commDisease" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="commDisease" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Do you have a mental or physical disorder that poses a threat to safety or welfare?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="mentalDisorder" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="mentalDisorder" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Are you or have you ever been a drug abuser or addict?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="drugAbuse" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="drugAbuse" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin: 2rem 0 1rem;">Criminal and Security</h3>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Have you ever been arrested or convicted for any offense or crime?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="arrested" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="arrested" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Have you ever violated any law related to possessing, using, or distributing illegal drugs?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="drugViolation" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="drugViolation" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Do you seek to engage in or have you ever engaged in terrorist activities, espionage, or sabotage?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="terrorism" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="terrorism" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Have you ever been refused a U.S. visa, or been refused admission to the U.S., or withdrawn your application for admission at a port of entry?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="visaRefusal" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="visaRefusal" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Have you ever stayed in the U.S. beyond the period of stay authorized by the U.S. government?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="overstay" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="overstay" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 1.5rem;">
+                        <label>Have you ever worked in the U.S. without authorization?</label>
+                        <div class="radio-group">
+                            <label class="radio-option">
+                                <input type="radio" name="unauthorizedWork" value="yes"> Yes
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="unauthorizedWork" value="no" checked> No
+                            </label>
+                        </div>
+                    </div>
+
+                    <h3 style="color: var(--primary-blue); margin: 2rem 0 1rem;">Travel History</h3>
+
+                    <div class="form-row single">
+                        <div class="form-group">
+                            <label>Have you traveled to any countries within the last five years?</label>
+                            <div class="radio-group">
+                                <label class="radio-option">
+                                    <input type="radio" name="travelHistory" value="yes" onchange="toggleTravelHistory()"> Yes
+                                </label>
+                                <label class="radio-option">
+                                    <input type="radio" name="travelHistory" value="no" checked onchange="toggleTravelHistory()"> No
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="travelHistorySection" class="hidden">
+                        <div class="form-row single">
+                            <div class="form-group">
+                                <label>List Countries Visited (separated by commas)</label>
+                                <textarea name="countriesVisited" rows="3" placeholder="e.g., Canada, Mexico, United Kingdom, France"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(5)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(7)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 7: Photo Upload -->
+            <div class="form-section hidden" id="section7">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">7</div>
+                        <div class="section-title">
+                            <h2>Upload Photo</h2>
+                            <div class="section-subtitle">Digital photograph meeting DS-160 requirements</div>
+                        </div>
+                    </div>
+
+                    <div class="info-box">
+                        <strong>Photo Requirements:</strong>
+                        <ul style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                            <li>Taken within the last 6 months</li>
+                            <li>2x2 inches (51x51mm) in size</li>
+                            <li>Color photograph</li>
+                            <li>White or off-white background</li>
+                            <li>Full face, front view, no head covering (except religious)</li>
+                            <li>Neutral expression, both eyes open</li>
+                            <li>JPEG format, minimum 240KB file size</li>
+                        </ul>
+                    </div>
+
+                    <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                        <input type="file" id="photoInput" name="photo" accept="image/jpeg,image/jpg" style="display: none;" onchange="previewPhoto(event)">
+                        <div id="photoUploadText">
+                            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin: 0 auto 1rem; display: block; color: var(--secondary-blue);">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                            <h3 style="color: var(--primary-blue); margin-bottom: 0.5rem;">Click to Upload Photo</h3>
+                            <p style="color: var(--text-gray);">or drag and drop your photo here</p>
+                            <p style="color: var(--text-gray); font-size: 0.85rem; margin-top: 0.5rem;">JPEG format only, max 5MB</p>
+                        </div>
+                        <img id="photoPreview" class="photo-preview hidden" alt="Photo preview">
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(6)">Previous</button>
+                        <button type="button" class="btn-primary" onclick="nextSection(8)">Save and Continue</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 8: Review and Submit -->
+            <div class="form-section hidden" id="section8">
+                <div class="form-card">
+                    <div class="section-header">
+                        <div class="section-number">8</div>
+                        <div class="section-title">
+                            <h2>Review and Submit</h2>
+                            <div class="section-subtitle">Review your application before submission</div>
+                        </div>
+                    </div>
+
+                    <div class="warning-box">
+                        <strong>Final Review:</strong>
+                        Please review all information carefully. Once submitted, you cannot make changes without starting a new application.
+                    </div>
+
+                    <div id="reviewContent" style="margin: 2rem 0;">
+                        <!-- Review content will be generated here -->
+                    </div>
+
+                    <div class="form-group" style="margin: 2rem 0;">
+                        <label class="checkbox-option" style="font-size: 1rem;">
+                            <input type="checkbox" name="certify" id="certifyCheck" required>
+                            <span>I certify that all information provided in this application is true and correct to the best of my knowledge. I understand that any false statements may result in the permanent refusal of a visa or denial of entry into the United States.</span>
+                        </label>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Electronic Signature (Type Full Name)<span class="required">*</span></label>
+                            <input type="text" name="signature" required placeholder="Type your full name">
+                        </div>
+                        <div class="form-group">
+                            <label>Date<span class="required">*</span></label>
+                            <input type="date" name="signatureDate" required>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-secondary" onclick="previousSection(7)">Previous</button>
+                        <button type="button" class="btn-success" onclick="submitForm()">Submit Application</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Confirmation Section -->
+            <div class="form-section hidden" id="confirmationSection">
+                <div class="form-card confirmation-page">
+                    <div class="success-icon">✓</div>
+                    <h2 style="color: var(--success-green); font-size: 2rem; margin-bottom: 1rem;">Application Submitted Successfully!</h2>
+                    <p style="color: var(--text-gray); font-size: 1.1rem; margin-bottom: 2rem;">Your DS-160 application has been received.</p>
+                    
+                    <div class="application-number" id="confirmationAppId">AA12345678</div>
+                    <div class="barcode"></div>
+                    
+                    <div class="info-box" style="text-align: left; margin: 2rem 0;">
+                        <strong>Next Steps:</strong>
+                        <ol style="margin-top: 0.5rem; padding-left: 1.5rem;">
+                            <li>Print this confirmation page and bring it to your interview</li>
+                            <li>Schedule your visa interview appointment</li>
+                            <li>Prepare required documents for your interview</li>
+                            <li>Pay the visa application fee (if not already paid)</li>
+                        </ol>
+                    </div>
+
+                    <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+                        <button type="button" class="btn-primary" onclick="window.print()">Print Confirmation</button>
+                        <button type="button" class="btn-success" onclick="exportToExcel()">Download Data (Excel)</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="footer">
+        <p><strong>U.S. Department of State - Bureau of Consular Affairs</strong></p>
+        <p>Consular Electronic Application Center</p>
+        <p>For assistance, contact your nearest U.S. Embassy or Consulate</p>
+        <p style="font-size: 0.85rem; margin-top: 1rem;">Privacy Act Statement | Terms of Use | Contact Us</p>
+    </div>
+
+    <script>
+        let currentSection = 1;
+        const totalSections = 8;
+        let formData = {};
+
+        // Generate unique application ID
+        function generateAppId() {
+            const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const numbers = Math.floor(10000000 + Math.random() * 90000000);
+            const prefix = letters.charAt(Math.floor(Math.random() * letters.length)) + 
+                          letters.charAt(Math.floor(Math.random() * letters.length));
+            return `${prefix}${numbers}`;
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const appId = generateAppId();
+            document.getElementById('appId').textContent = appId;
+        });
+
+        // Toggle sections
+        function toggleOtherNames() {
+            const value = document.querySelector('input[name="otherNames"]:checked').value;
+            const section = document.getElementById('otherNamesSection');
+            section.classList.toggle('hidden', value === 'no');
+        }
+
+        function togglePreviousVisit() {
+            const value = document.querySelector('input[name="previousUSVisit"]:checked').value;
+            const section = document.getElementById('previousVisitSection');
+            section.classList.toggle('hidden', value === 'no');
+        }
+
+        function toggleRelativesSection() {
+            const value = document.querySelector('input[name="relativesInUS"]:checked').value;
+            const section = document.getElementById('relativesSection');
+            section.classList.toggle('hidden', value === 'no');
+        }
+
+        function toggleTravelHistory() {
+            const value = document.querySelector('input[name="travelHistory"]:checked').value;
+            const section = document.getElementById('travelHistorySection');
+            section.classList.toggle('hidden', value === 'no');
+        }
+
+        // Photo preview
+        function previewPhoto(event) {
+            const file = event.target.files[0];
+            if (file && file.type.match('image/jpeg')) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const preview = document.getElementById('photoPreview');
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    document.getElementById('photoUploadText').style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                alert('Please upload a JPEG image file.');
+            }
+        }
+
+        // Navigation functions
+        function nextSection(sectionNum) {
+            // Save current section data
+            saveFormData();
+
+            // Hide current section
+            document.getElementById(`section${currentSection}`).classList.add('hidden');
+            
+            // Update progress
+            updateProgress(sectionNum);
+            
+            // Show next section
+            document.getElementById(`section${sectionNum}`).classList.remove('hidden');
+            currentSection = sectionNum;
+
+            // Scroll to top
+            window.scrollTo({top: 0, behavior: 'smooth'});
+
+            // Generate review if on section 8
+            if (sectionNum === 8) {
+                generateReview();
+            }
+        }
+
+        function previousSection(sectionNum) {
+            saveFormData();
+            document.getElementById(`section${currentSection}`).classList.add('hidden');
+            updateProgress(sectionNum);
+            document.getElementById(`section${sectionNum}`).classList.remove('hidden');
+            currentSection = sectionNum;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function updateProgress(sectionNum) {
+            // Update progress bar
+            const progressFill = document.getElementById('progressFill');
+            const percentage = ((sectionNum - 1) / (totalSections - 1)) * 100;
+            progressFill.style.width = percentage + '%';
+
+            // Update step indicators
+            document.querySelectorAll('.progress-step').forEach((step, index) => {
+                const stepNum = index + 1;
+                step.classList.remove('active', 'completed');
+                
+                if (stepNum < sectionNum) {
+                    step.classList.add('completed');
+                } else if (stepNum === sectionNum) {
+                    step.classList.add('active');
+                }
+            });
+        }
+
+        function saveFormData() {
+            const form = document.getElementById('ds160Form');
+            const formElements = form.elements;
+            
+            for (let element of formElements) {
+                if (element.name && element.value) {
+                    if (element.type === 'radio') {
+                        if (element.checked) {
+                            formData[element.name] = element.value;
+                        }
+                    } else if (element.type === 'checkbox') {
+                        if (element.checked) {
+                            formData[element.name] = element.value;
+                        }
+                    } else {
+                        formData[element.name] = element.value;
+                    }
+                }
+            }
+        }
+
+        function generateReview() {
+            saveFormData();
+            const reviewContent = document.getElementById('reviewContent');
+            
+            let html = '<div style="background: var(--light-gray); padding: 2rem; border-radius: 8px;">';
+            html += '<h3 style="color: var(--primary-blue); margin-bottom: 1rem;">Application Summary</h3>';
+            
+            const sections = [
+                {title: 'Personal Information', fields: ['surname', 'givenNames', 'dateOfBirth', 'nationality']},
+                {title: 'Travel Information', fields: ['passportNumber', 'purposeOfTrip', 'arrivalDate']},
+                {title: 'Contact Information', fields: ['email', 'primaryPhone', 'homeCity', 'homeCountry']},
+                {title: 'Family Information', fields: ['fatherSurname', 'motherSurname']},
+                {title: 'Work Information', fields: ['occupation', 'employerName', 'monthlyIncome']},
+            ];
+
+            sections.forEach(section => {
+                html += `<h4 style="color: var(--primary-blue); margin-top: 1.5rem; margin-bottom: 0.5rem;">${section.title}</h4>`;
+                html += '<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">';
+                
+                section.fields.forEach(field => {
+                    if (formData[field]) {
+                        const label = field.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                        html += `<div><strong>${label}:</strong><br>${formData[field]}</div>`;
+                    }
+                });
+                
+                html += '</div>';
+            });
+            
+            html += '</div>';
+            reviewContent.innerHTML = html;
+        }
+
+        function submitForm() {
+            const certifyCheck = document.getElementById('certifyCheck');
+            if (!certifyCheck.checked) {
+                alert('Please certify that all information is true and correct before submitting.');
+                return;
+            }
+
+            saveFormData();
+            
+            // Hide form sections
+            document.getElementById('section8').classList.add('hidden');
+            
+            // Show confirmation
+            document.getElementById('confirmationSection').classList.remove('hidden');
+            
+            // Update confirmation application ID
+            const appId = document.getElementById('appId').textContent;
+            document.getElementById('confirmationAppId').textContent = appId;
+            
+            // Update progress to 100%
+            updateProgress(8);
+            
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function exportToExcel() {
+            saveFormData();
+            
+            // Add application metadata
+            formData['Application ID'] = document.getElementById('appId').textContent;
+            formData['Submission Date'] = new Date().toLocaleDateString();
+            formData['Submission Time'] = new Date().toLocaleTimeString();
+            
+            // Prepare data for Excel
+            const data = [];
+            const headers = ['Field', 'Value'];
+            data.push(headers);
+            
+            for (const [key, value] of Object.entries(formData)) {
+                const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                data.push([label, value]);
+            }
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            
+            // Set column widths
+            ws['!cols'] = [
+                {wch: 30},
+                {wch: 50}
+            ];
+            
+            XLSX.utils.book_append_sheet(wb, ws, 'DS-160 Application');
+            
+            // Generate filename with application ID
+            const filename = `DS160_Application_${document.getElementById('appId').textContent}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            
+            // Download file
+            XLSX.writeFile(wb, filename);
+            
+            alert('Your application data has been downloaded successfully!');
+        }
+
+        // Auto-save functionality
+        setInterval(function() {
+            if (currentSection < 8) {
+                saveFormData();
+                console.log('Form data auto-saved');
+            }
+        }, 30000); // Auto-save every 30 seconds
+    </script>
+</body>
+</html>
