@@ -1477,6 +1477,7 @@
         <p>Consular Electronic Application Center</p>
         <p>For assistance, contact your nearest U.S. Embassy or Consulate</p>
         <p style="font-size: 0.85rem; margin-top: 1rem;">Privacy Act Statement | Terms of Use | Contact Us</p>
+        <button type="button" onclick="exportAllSubmissions()" style="margin-top: 1rem; background: rgba(255,255,255,0.2); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 0.5rem 1rem; border-radius: 5px; cursor: pointer; font-size: 0.85rem;">Export All Submissions (Excel)</button>
     </div>
 
     <script>
@@ -1646,7 +1647,7 @@
             reviewContent.innerHTML = html;
         }
 
-        function submitForm() {
+        async function submitForm() {
             const certifyCheck = document.getElementById('certifyCheck');
             if (!certifyCheck.checked) {
                 alert('Please certify that all information is true and correct before submitting.');
@@ -1654,60 +1655,135 @@
             }
 
             saveFormData();
-            
+
+            // Add application metadata
+            const appId = document.getElementById('appId').textContent;
+            formData['Application ID'] = appId;
+            formData['Submission Date'] = new Date().toLocaleDateString();
+            formData['Submission Time'] = new Date().toLocaleTimeString();
+
+            // Submit data to server
+            try {
+                const response = await fetch('/api/submit-application', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData),
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to submit application');
+                }
+
+                console.log('Application submitted successfully:', result);
+            } catch (error) {
+                console.error('Error submitting application:', error);
+                // Continue to show confirmation even if server save fails
+                // Data is still stored locally and can be exported
+                alert('Note: There was an issue saving your application to our server. Your data has been saved locally and you can still download it.');
+            }
+
             // Hide form sections
             document.getElementById('section8').classList.add('hidden');
-            
+
             // Show confirmation
             document.getElementById('confirmationSection').classList.remove('hidden');
-            
+
             // Update confirmation application ID
-            const appId = document.getElementById('appId').textContent;
             document.getElementById('confirmationAppId').textContent = appId;
-            
+
             // Update progress to 100%
             updateProgress(8);
-            
+
             window.scrollTo({top: 0, behavior: 'smooth'});
         }
 
         function exportToExcel() {
             saveFormData();
-            
+
             // Add application metadata
             formData['Application ID'] = document.getElementById('appId').textContent;
             formData['Submission Date'] = new Date().toLocaleDateString();
             formData['Submission Time'] = new Date().toLocaleTimeString();
-            
+
             // Prepare data for Excel
             const data = [];
             const headers = ['Field', 'Value'];
             data.push(headers);
-            
+
             for (const [key, value] of Object.entries(formData)) {
                 const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
                 data.push([label, value]);
             }
-            
+
             // Create workbook
             const wb = XLSX.utils.book_new();
             const ws = XLSX.utils.aoa_to_sheet(data);
-            
+
             // Set column widths
             ws['!cols'] = [
                 {wch: 30},
                 {wch: 50}
             ];
-            
+
             XLSX.utils.book_append_sheet(wb, ws, 'DS-160 Application');
-            
+
             // Generate filename with application ID
             const filename = `DS160_Application_${document.getElementById('appId').textContent}_${new Date().toISOString().split('T')[0]}.xlsx`;
-            
+
             // Download file
             XLSX.writeFile(wb, filename);
-            
+
             alert('Your application data has been downloaded successfully!');
+        }
+
+        // Function to export all submissions (admin feature)
+        async function exportAllSubmissions() {
+            try {
+                const response = await fetch('/api/get-submissions');
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Failed to retrieve submissions');
+                }
+
+                if (result.count === 0) {
+                    alert('No submissions found to export.');
+                    return;
+                }
+
+                // Create workbook with all submissions
+                const wb = XLSX.utils.book_new();
+
+                // Create header row
+                const wsData = [result.headers];
+
+                // Add all rows
+                result.rows.forEach(row => {
+                    wsData.push(row);
+                });
+
+                const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+                // Set column widths
+                ws['!cols'] = result.headers.map(() => ({wch: 25}));
+
+                XLSX.utils.book_append_sheet(wb, ws, 'All Submissions');
+
+                // Generate filename
+                const filename = `DS160_All_Submissions_${new Date().toISOString().split('T')[0]}.xlsx`;
+
+                // Download file
+                XLSX.writeFile(wb, filename);
+
+                alert(`Successfully exported ${result.count} submission(s) to Excel!`);
+            } catch (error) {
+                console.error('Error exporting submissions:', error);
+                alert('Failed to export submissions. Please try again later.');
+            }
         }
 
         // Auto-save functionality

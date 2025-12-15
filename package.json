@@ -1,0 +1,13 @@
+{
+  "name": "ds160-form",
+  "version": "1.0.0",
+  "description": "DS-160 Online Nonimmigrant Visa Application Form",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^3.0.0"
+  }
+}
